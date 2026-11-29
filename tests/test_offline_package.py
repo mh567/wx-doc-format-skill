@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import stat
 import sys
 import io
@@ -20,6 +21,35 @@ import offline_install
 
 
 IMPORT_NAMES = {"python-docx": "docx", "markdown-it-py": "markdown_it"}
+SUPPORTED_TAGS = {
+    "cp" + version.replace(".", "") for version in package.PYTHON_VERSIONS
+}
+
+
+def _uncovered_tag():
+    newest = max(int(version.split(".")[1]) for version in package.PYTHON_VERSIONS)
+    return "cp3{}".format(newest + 1)
+
+
+def _runs_covered_python(executable):
+    try:
+        completed = subprocess.run(
+            [executable, "-c", "import sys; print('%d%d' % sys.version_info[:2])"],
+            capture_output=True, text=True, check=True,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return "cp" + completed.stdout.strip() in SUPPORTED_TAGS
+
+
+def _supported_python():
+    if _runs_covered_python(sys.executable):
+        return sys.executable
+    for minor in range(14, 7, -1):
+        executable = shutil.which("python3.{}".format(minor))
+        if executable is not None and _runs_covered_python(executable):
+            return executable
+    pytest.skip("no interpreter covered by the offline package is installed")
 
 
 def _fake_download(requirements, destination, **kwargs):
@@ -283,7 +313,7 @@ def test_cache_requires_complete_file_inventory(wheelhouse, tmp_path, damage):
 def test_concurrent_first_install_succeeds(wheelhouse, tmp_path):
     destination = tmp_path / "deps"
     command = [
-        sys.executable, "-B", str(ROOT / "scripts" / "offline_install.py"),
+        _supported_python(), "-B", str(ROOT / "scripts" / "offline_install.py"),
         str(wheelhouse), str(destination),
     ]
     processes = [subprocess.Popen(command, stderr=subprocess.PIPE, text=True) for _ in range(2)]
@@ -350,7 +380,8 @@ def test_rejects_invalid_bundle(wheelhouse, tmp_path, problem):
     path.write_text(json.dumps(manifest))
     with pytest.raises(ValueError):
         offline_install.install(
-            wheelhouse, tmp_path / "deps", "cp315" if problem == "unsupported" else "cp38"
+            wheelhouse, tmp_path / "deps",
+            _uncovered_tag() if problem == "unsupported" else "cp38",
         )
     assert not (tmp_path / "escape.whl").exists()
     assert not (tmp_path / "deps").exists()
@@ -445,7 +476,7 @@ def test_setup_offline_does_not_create_venv(wheelhouse, tmp_path):
     (root / "scripts").symlink_to(ROOT / "scripts", target_is_directory=True)
     (root / "wheelhouse").symlink_to(wheelhouse, target_is_directory=True)
     (root / "OFFLINE_PACKAGE").write_text("version=0\n")
-    environment = dict(os.environ, WXDF_PYTHON=sys.executable)
+    environment = dict(os.environ, WXDF_PYTHON=_supported_python())
     completed = subprocess.run(
         ["sh", str(root / "scripts" / "setup.sh"), "--offline"],
         env=environment, capture_output=True, text=True,
