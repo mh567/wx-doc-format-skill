@@ -1,14 +1,20 @@
 ---
 name: wx-doc-format
-description: 将 Markdown 或 DOCX 转换为模板化技术文档 DOCX，或审查文档是否符合模板要求并给出评分与整改报告。当用户要求技术文档格式、WX 格式转换、按模板整理标题、目录、列表、表格、题注与附录，或要求格式审查、格式检查、格式评分与整改建议时使用。
+description: 按 WX 技术文档模板转换或审查文档。仅当用户提到 wx-doc-format、WX 文档格式、WX 模板、公司技术文档模板，或要求按该模板排版、评分与整改时使用。普通的 Word 文档新建、内容编辑、批注、修订、文本提取、一般排版调整与通用格式检查不使用本 Skill。
 compatibility: Requires Python 3.8 or newer and a POSIX shell.
 metadata:
-  short-description: 技术文档格式转换与审查
+  short-description: WX 技术文档模板排版与审查
 ---
 
 # WX 文档格式
 
 将 Markdown 或 DOCX 整理成 WX 模板格式的 DOCX，或审查现有 DOCX 的格式并给出评分与整改建议。
+
+## 使用范围
+
+仅在任务与 WX 技术文档模板相关时启用。触发信号是用户提到 WX 技术文档模板，或要求按该模板整理成文、评分整改。
+
+用户只是要求「整理这份 Word」「生成一个 docx」「检查一下格式」而没有指向 WX 模板时，先确认是否需要按 WX 模板产出，不要默认启用。新建或编辑 Word 文档内容、处理批注与修订、提取文本、以及与 WX 模板无关的排版调整和通用格式检查，都由通用文档能力处理。
 
 ## 确定任务
 

@@ -1,6 +1,6 @@
 # wx-doc-format
 
-一个供 AI agent 使用的技术文档格式 Skill：将 Markdown 或 Word 文档整理成 WX 模板格式的 DOCX，也可以检查现有 Word 文档的格式，给出评分和整改建议。
+一个供 AI agent 使用的 WX 技术文档模板排版 Skill：将 Markdown 或 Word 文档按 WX 技术文档模板整理成 DOCX，也可以按该模板检查现有 DOCX 的格式，给出评分和整改建议。只处理与 WX 模板相关的任务，普通的 Word 文档编辑、批注修订、文本提取和通用格式检查不在范围内。
 
 ## 能做什么
 
